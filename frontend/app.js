@@ -1,7 +1,7 @@
 // Change YOUR_BACKEND_URL to your deployed backend URL after deploying backend on Vercel
 const API = window.location.hostname === "localhost"
   ? "http://localhost:5001/api"
-  : "https://YOUR_BACKEND_URL.vercel.app/api";
+  : "https://financial-dashboard-five-rho.vercel.app/api";
 let token = null;
 let currentUser = null;
 let recordsPage = 1;
