@@ -5,6 +5,7 @@ const API = window.location.hostname === "localhost"
 let token = null;
 let currentUser = null;
 let recordsPage = 1;
+let summaryLoaded = false;
 
 // ── Helpers ──
 const $ = (sel) => document.querySelector(sel);
@@ -136,11 +137,13 @@ function setupDashboard() {
   // Actions column in records table: admin only
   $("#actions-col").style.display = role === "admin" ? "table-cell" : "none";
 
+  summaryLoaded = false;
   showTab("summary");
 }
 
 // ── Dashboard Summary ──
 async function loadSummary() {
+  if (summaryLoaded) return; // Don't re-fetch if already loaded
   showLoading(true);
   try {
     // Summary stats
@@ -216,6 +219,7 @@ async function loadSummary() {
           </div>
         `).join("");
     }
+    summaryLoaded = true;
   } catch (err) {
     if (err.message) toast(err.message, "error");
   } finally {
@@ -225,6 +229,9 @@ async function loadSummary() {
 
 // ── Records ──
 async function loadRecords() {
+  const tbody = $("#records-body");
+  const isAdmin = currentUser.role === "admin";
+  tbody.innerHTML = `<tr><td colspan="${isAdmin ? 6 : 5}" style="text-align:center;color:#8b8fa3;padding:40px">Loading records...</td></tr>`;
   try {
     const type = $("#filter-type").value;
     const startDate = $("#filter-start").value;
@@ -236,8 +243,7 @@ async function loadRecords() {
     if (endDate) query += `&endDate=${endDate}`;
 
     const res = await api(`/records${query}`);
-    const isAdmin = currentUser.role === "admin";
-    const tbody = $("#records-body");
+    if (!res) return;
 
     tbody.innerHTML = res.data.length === 0
       ? `<tr><td colspan="${isAdmin ? 6 : 5}" style="text-align:center;color:#8b8fa3;padding:40px">No records found</td></tr>`
@@ -271,7 +277,7 @@ async function loadRecords() {
       pagEl.innerHTML = "";
     }
   } catch (err) {
-    toast(err.message, "error");
+    if (err.message) toast(err.message, "error");
   }
 }
 
@@ -351,9 +357,11 @@ async function deleteRecord(id) {
 
 // ── Users ──
 async function loadUsers() {
+  const tbody = $("#users-body");
+  tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#8b8fa3;padding:40px">Loading users...</td></tr>';
   try {
     const res = await api("/users?limit=50");
-    const tbody = $("#users-body");
+    if (!res) return;
     tbody.innerHTML = res.data.map((u) => `
       <tr>
         <td>${u.name}</td>
@@ -381,7 +389,7 @@ async function loadUsers() {
       </tr>
     `).join("");
   } catch (err) {
-    toast(err.message, "error");
+    if (err.message) toast(err.message, "error");
   }
 }
 
