@@ -91,7 +91,7 @@ async function login(email, password) {
 }
 
 function showLoading(show) {
-  $("#loading-overlay").style.display = show ? "flex" : "none";
+  // no-op, kept for compatibility
 }
 
 function logout() {
@@ -143,10 +143,15 @@ function setupDashboard() {
 
 // ── Dashboard Summary ──
 async function loadSummary() {
-  if (summaryLoaded) return; // Don't re-fetch if already loaded
-  showLoading(true);
+  if (summaryLoaded) return;
+  // Show inline loading placeholders
+  $("#total-income").textContent = "...";
+  $("#total-expenses").textContent = "...";
+  $("#net-balance").textContent = "...";
+  $("#total-count").textContent = "...";
+  $("#income-breakdown").innerHTML = '<p style="color:#8b8fa3">Loading...</p>';
+  $("#category-breakdown").innerHTML = '<p style="color:#8b8fa3">Loading...</p>';
   try {
-    // Summary stats
     const summary = await api("/dashboard/summary");
     if (!summary) return;
     $("#total-income").textContent = formatCurrency(summary.data.totalIncome);
@@ -222,8 +227,6 @@ async function loadSummary() {
     summaryLoaded = true;
   } catch (err) {
     if (err.message) toast(err.message, "error");
-  } finally {
-    showLoading(false);
   }
 }
 
