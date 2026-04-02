@@ -283,6 +283,16 @@ form button[type="submit"]:hover, .btn-primary:hover {
 .stat-card.balance .stat-value { color: #a78bfa; }
 .stat-card.count .stat-value { color: #feca57; }
 
+.chart-container {
+  max-width: 220px;
+  margin: 0 auto 16px;
+}
+
+.chart-container.chart-bar {
+  max-width: 100%;
+  height: 220px;
+}
+
 /* ---- DASHBOARD GRID ---- */
 .dashboard-grid {
   display: grid;

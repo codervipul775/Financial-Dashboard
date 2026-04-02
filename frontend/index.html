@@ -6,6 +6,7 @@
   <title>Finance Dashboard</title>
   <link rel="stylesheet" href="style.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 <body>
 
@@ -98,14 +99,17 @@
         <div class="dashboard-grid">
           <div class="card">
             <h3>Income Breakdown</h3>
+            <div class="chart-container"><canvas id="income-chart"></canvas></div>
             <div id="income-breakdown" class="category-list"></div>
           </div>
           <div class="card">
             <h3>Expense Breakdown</h3>
+            <div class="chart-container"><canvas id="expense-chart"></canvas></div>
             <div id="category-breakdown" class="category-list"></div>
           </div>
           <div class="card" id="trends-card" style="display:none">
             <h3>Monthly Trends</h3>
+            <div class="chart-container chart-bar"><canvas id="trends-chart"></canvas></div>
             <div id="trends-list" class="trends-list"></div>
           </div>
           <div class="card" id="recent-card" style="display:none">

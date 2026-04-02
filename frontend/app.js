@@ -6,6 +6,14 @@ let token = null;
 let currentUser = null;
 let recordsPage = 1;
 let summaryLoaded = false;
+let incomeChartInstance = null;
+let expenseChartInstance = null;
+let trendsChartInstance = null;
+
+const CHART_COLORS = [
+  "#a78bfa", "#00b894", "#ff6b6b", "#feca57", "#74b9ff",
+  "#fd79a8", "#55efc4", "#fdcb6e", "#e17055"
+];
 
 // ── Helpers ──
 const $ = (sel) => document.querySelector(sel);
@@ -163,6 +171,28 @@ async function loadSummary() {
     const incomeBreakdown = await api("/dashboard/category-breakdown?type=income");
     if (!incomeBreakdown) return;
     const incEl = $("#income-breakdown");
+    if (incomeBreakdown.data.length > 0) {
+      // Render doughnut chart
+      if (incomeChartInstance) incomeChartInstance.destroy();
+      incomeChartInstance = new Chart($("#income-chart"), {
+        type: "doughnut",
+        data: {
+          labels: incomeBreakdown.data.map(c => c.category),
+          datasets: [{
+            data: incomeBreakdown.data.map(c => c.total),
+            backgroundColor: CHART_COLORS,
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          cutout: "65%",
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
     incEl.innerHTML = incomeBreakdown.data.length === 0
       ? '<p style="color:#8b8fa3">No income data</p>'
       : incomeBreakdown.data.map((c) => `
@@ -180,6 +210,27 @@ async function loadSummary() {
     const breakdown = await api("/dashboard/category-breakdown?type=expense");
     if (!breakdown) return;
     const catEl = $("#category-breakdown");
+    if (breakdown.data.length > 0) {
+      if (expenseChartInstance) expenseChartInstance.destroy();
+      expenseChartInstance = new Chart($("#expense-chart"), {
+        type: "doughnut",
+        data: {
+          labels: breakdown.data.map(c => c.category),
+          datasets: [{
+            data: breakdown.data.map(c => c.total),
+            backgroundColor: CHART_COLORS,
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          cutout: "65%",
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
     catEl.innerHTML = breakdown.data.length === 0
       ? '<p style="color:#8b8fa3">No expense data</p>'
       : breakdown.data.map((c) => `
@@ -197,6 +248,43 @@ async function loadSummary() {
     if (currentUser.role !== "viewer") {
       const trends = await api("/dashboard/trends?months=6");
       if (!trends) return;
+
+      // Render bar chart
+      if (trends.data.length > 0) {
+        if (trendsChartInstance) trendsChartInstance.destroy();
+        trendsChartInstance = new Chart($("#trends-chart"), {
+          type: "bar",
+          data: {
+            labels: trends.data.map(t => `${MONTHS[t.month]} ${t.year}`),
+            datasets: [
+              {
+                label: "Income",
+                data: trends.data.map(t => t.income),
+                backgroundColor: "#00b894",
+                borderRadius: 4
+              },
+              {
+                label: "Expense",
+                data: trends.data.map(t => t.expense),
+                backgroundColor: "#ff6b6b",
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { ticks: { color: "#8b8fa3" }, grid: { display: false } },
+              y: { ticks: { color: "#8b8fa3" }, grid: { color: "rgba(139,143,163,0.1)" } }
+            },
+            plugins: {
+              legend: { labels: { color: "#c5c8d6", boxWidth: 12 } }
+            }
+          }
+        });
+      }
+
       $("#trends-list").innerHTML = trends.data.length === 0
         ? '<p style="color:#8b8fa3">No data</p>'
         : trends.data.map((t) => `
