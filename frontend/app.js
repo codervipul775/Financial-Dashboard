@@ -19,7 +19,14 @@ function headers() {
 async function api(path, options = {}) {
   const res = await fetch(`${API}${path}`, { ...options, headers: headers() });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.message || "Something went wrong");
+  if (!res.ok) {
+    // Auto-logout if token is invalid or expired
+    if (res.status === 401 && token) {
+      logout();
+      return;
+    }
+    throw new Error(data.message || "Something went wrong");
+  }
   return data;
 }
 
@@ -82,6 +89,10 @@ async function login(email, password) {
   }
 }
 
+function showLoading(show) {
+  $("#loading-overlay").style.display = show ? "flex" : "none";
+}
+
 function logout() {
   token = null;
   currentUser = null;
@@ -91,6 +102,9 @@ function logout() {
   $("#login-email").value = "";
   $("#login-password").value = "";
   $("#login-error").textContent = "";
+  // Reset to login view
+  $("#login-view").style.display = "block";
+  $("#register-view").style.display = "none";
   showPage("login-page");
 }
 
@@ -127,9 +141,11 @@ function setupDashboard() {
 
 // ── Dashboard Summary ──
 async function loadSummary() {
+  showLoading(true);
   try {
     // Summary stats
     const summary = await api("/dashboard/summary");
+    if (!summary) return;
     $("#total-income").textContent = formatCurrency(summary.data.totalIncome);
     $("#total-expenses").textContent = formatCurrency(summary.data.totalExpenses);
     $("#net-balance").textContent = formatCurrency(summary.data.netBalance);
@@ -137,6 +153,7 @@ async function loadSummary() {
 
     // Income breakdown
     const incomeBreakdown = await api("/dashboard/category-breakdown?type=income");
+    if (!incomeBreakdown) return;
     const incEl = $("#income-breakdown");
     incEl.innerHTML = incomeBreakdown.data.length === 0
       ? '<p style="color:#8b8fa3">No income data</p>'
@@ -153,6 +170,7 @@ async function loadSummary() {
 
     // Expense breakdown
     const breakdown = await api("/dashboard/category-breakdown?type=expense");
+    if (!breakdown) return;
     const catEl = $("#category-breakdown");
     catEl.innerHTML = breakdown.data.length === 0
       ? '<p style="color:#8b8fa3">No expense data</p>'
@@ -170,6 +188,7 @@ async function loadSummary() {
     // Trends (analyst + admin)
     if (currentUser.role !== "viewer") {
       const trends = await api("/dashboard/trends?months=6");
+      if (!trends) return;
       $("#trends-list").innerHTML = trends.data.length === 0
         ? '<p style="color:#8b8fa3">No data</p>'
         : trends.data.map((t) => `
@@ -182,6 +201,7 @@ async function loadSummary() {
 
       // Recent activity
       const recent = await api("/dashboard/recent?limit=8");
+      if (!recent) return;
       $("#recent-list").innerHTML = recent.data.length === 0
         ? '<p style="color:#8b8fa3">No data</p>'
         : recent.data.map((r) => `
@@ -197,7 +217,9 @@ async function loadSummary() {
         `).join("");
     }
   } catch (err) {
-    toast(err.message, "error");
+    if (err.message) toast(err.message, "error");
+  } finally {
+    showLoading(false);
   }
 }
 
