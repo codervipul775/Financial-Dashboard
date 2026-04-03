@@ -169,3 +169,17 @@ finance-dashboard/
 - Categories are hardcoded enums, not a separate database collection
 - No refresh token: single JWT valid for 24 hours
 - Rate limit: 100 requests per 15 minutes per IP
+
+
+## Testing
+
+- For testing you can make your own account and by default you will be redirected to the viewers portal .
+- Admin from the admin portal can assign you different roles like admin or analyst.
+
+- For verification you can use the following credentials:
+Role | Email | Password
+Admin : [test@gmail.com] / test123
+Analyst : [ydvvipul2006@gmail.com] / 123456
+Viewer : [aman@gmail.com] / aman@2005
+
+
